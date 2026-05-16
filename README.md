@@ -71,4 +71,4 @@ Aegis uses a **Zero-Trust AI Defense** model:
 - **Scalability**: Handles 10k+ requests/sec via distributed async workers.
 
 ## 🛡️ License
-Enterprise-Grade Open Source (MIT). Developed by the Aegis Security Team.
+Enterprise-Grade Open Source (MIT). Developed by Ananthapadmanabhan 
