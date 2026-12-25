@@ -1,74 +1,43 @@
-# 🛡️ Aegis Sentinel OS
+# Prompt Injection Detector (Prototype)
 
-### The Enterprise-Grade AI Security Operating System
+A FastAPI prototype that scores text for prompt injection using three checks, plus a dashboard mock-up. It is a learning project, not a security product. **Its accuracy has not been measured.**
 
-Aegis Sentinel OS is a production-ready AI security platform designed to detect, prevent, simulate, and mitigate prompt injection attacks, jailbreaks, and adversarial threats in real-time. It acts as an autonomous defense layer (Firewall + IDS) for LLMs, agents, and RAG systems.
+## What is implemented
 
----
+- **Scanner** (`apps/api/app/engines/scanner.py`), combining:
+  - 8 regular expressions for common attack phrases.
+  - Embedding similarity (`all-MiniLM-L6-v2`) against 4 example attacks.
+  - The public classifier [`protectai/deberta-v3-base-prompt-injection-v2`](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2). It was trained by ProtectAI, not by this project.
+- **Tool-call guard** (`agent_guard.py`): pattern checks on the arguments of sensitive tools. It is not connected to any endpoint.
+- **Red-team loop** (`simulator.py`): an LLM writes an attack, the scanner checks it, and the LLM tries again up to three times. It needs an OpenAI API key.
 
-## 🚀 Key Features
+## What is simulated or missing
 
-- **Real-Time Prompt Firewall**: Inline middleware that intercepts and scans every prompt before it hits the LLM.
-- **Multi-Stage Detection Engine**:
-  - **Regex Layer**: Instant matching of known injection patterns.
-  - **Semantic Anomaly Detection**: Vector similarity analysis against a curated database of 50,000+ attack signatures.
-  - **Transformer Classification**: Fine-tuned DeBERTa-v3 models for multi-label threat detection (Jailbreaks, Exfiltration, Role Hijacking).
-- **Autonomous Red-Team Simulator**: Self-evolving AI agents that generate and test mutated exploits against your infrastructure.
-- **Cinematic SOC Dashboard**: A futuristic, high-performance interface for real-time threat monitoring and forensic analysis.
-- **RAG & Agent Security**: Specialized modules to prevent context poisoning and unauthorized tool execution.
+- The dashboard shows fixed sample data and does not call the API.
+- `/analytics/summary`, `/threats/live` and `/ws/threats` return sample or random events, not real detections.
+- The firewall middleware only checks requests to `/v1/chat/completions`, and this API does not implement that route. If the scanner fails, the request is let through.
+- Redis and Qdrant start with Docker Compose, but the code does not use them.
+- There are no automated tests.
 
-## 🛠️ Tech Stack
+## Correction
 
-- **Frontend**: Next.js 15, TypeScript, Tailwind CSS, Framer Motion, Recharts.
-- **Backend**: FastAPI, Python 3.12, LangGraph, HuggingFace Transformers.
-- **Data**: PostgreSQL, Qdrant (Vector DB), Redis (Telemetry).
-- **Infrastructure**: Docker, Docker Compose, Kubernetes.
+Earlier versions of this README claimed 99.4% accuracy, under 50 ms latency, 10,000+ requests per second, 50,000+ attack signatures and production readiness. There was no benchmark behind those figures, so they have been removed.
 
----
+## Run it
 
-## 📦 Getting Started
-
-### 1. Prerequisites
-- Docker & Docker Compose
-- OpenAI API Key (for Red-Team Simulator)
-
-### 2. Installation
 ```bash
-git clone https://github.com/your-org/aegis-sentinel-os.git
-cd aegis-sentinel-os
+git clone https://github.com/Ananthapadmanabhan333/Prompt-Injection-Detector.git
+cd Prompt-Injection-Detector
+cp .env.example .env   # add an OpenAI API key for the red-team loop
+docker compose up --build
 ```
 
-### 3. Setup Environment
-```bash
-cp .env.example .env
-# Add your OpenAI API Key and other configs
-```
+API: `http://localhost:8000` (try `POST /scan` with `{"prompt": "..."}`). Dashboard mock-up: `http://localhost:3000`.
 
-### 4. Launch the Platform
-```bash
-docker-compose up --build
-```
+## Next step
 
-Access the **Aegis Dashboard** at `http://localhost:3000` and the **API** at `http://localhost:8000`.
+Measure false positives and missed attacks on a public prompt-injection dataset, compared with the ProtectAI model used alone.
 
----
+## License
 
-## 🏗️ System Architecture
-
-Aegis uses a **Zero-Trust AI Defense** model:
-
-1. **Intercept**: Middleware captures incoming prompt.
-2. **Scan**: Parallel execution of Regex, Semantic, and Transformer scanners.
-3. **Analyze**: Adaptive risk scoring (0.0 - 1.0).
-4. **Enforce**: Block, Sanitize, or Allow based on enterprise policy.
-5. **Simulate**: Continuous background red-teaming to discover zero-day vulnerabilities.
-
----
-
-## 📊 Performance
-- **Detection Latency**: < 50ms (p99)
-- **Classification Accuracy**: 99.4% (on Benchmark-v2)
-- **Scalability**: Handles 10k+ requests/sec via distributed async workers.
-
-## 🛡️ License
-Enterprise-Grade Open Source (MIT). Developed by Ananthapadmanabhan 
+MIT
